@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Запись</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 16px system-ui, sans-serif;
+         background: var(--tg-theme-bg-color, #fff);
+         color: var(--tg-theme-text-color, #111); }
+  h1 { font-size: 22px; margin: 0 0 16px; }
+  .cards { display: grid; gap: 8px; }
+  .cards label { display: block; padding: 14px; border: 2px solid transparent;
+         border-radius: 14px; cursor: pointer;
+         background: var(--tg-theme-secondary-bg-color, #f1f3f5); }
+  .cards input { position: absolute; opacity: 0; }
+  .cards label:has(input:checked) { border-color: var(--tg-theme-button-color, #2481cc); }
+  .field { display: block; margin-top: 14px; }
+  .field input, .field select { display: block; width: 100%; margin-top: 4px; padding: 12px;
+         font: inherit; color: inherit; border: 0; border-radius: 12px;
+         background: var(--tg-theme-secondary-bg-color, #f1f3f5); }
+  button { width: 100%; margin-top: 20px; padding: 14px; font: inherit; font-weight: 600;
+         border: 0; border-radius: 12px;
+         background: var(--tg-theme-button-color, #2481cc);
+         color: var(--tg-theme-button-text-color, #fff); }
+</style>
+</head>
+<body>
+<h1>Запись на услугу</h1>
+<form id="form">
+  <div class="cards">
+    <label><input type="radio" name="service" value="consult" required>💬 Консультация</label>
+    <label><input type="radio" name="service" value="diag">🔍 Диагностика</label>
+    <label><input type="radio" name="service" value="repair">🛠 Ремонт</label>
+  </div>
+  <label class="field">Дата<input type="date" name="day" required></label>
+  <label class="field">Время<select name="time" required></select></label>
+  <label class="field">Имя<input name="name" required minlength="2" maxlength="50"></label>
+  <label class="field">Телефон<input type="tel" name="phone" required maxlength="20" placeholder="+7 900 000-00-00"></label>
+  <button>Записаться</button>
+</form>
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  const form = document.getElementById("form");
+  for (let h = 9; h <= 18; h++) form.time.add(new Option(String(h).padStart(2, "0") + ":00"));
+  const now = new Date();
+  form.day.min = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const [y, m, d] = form.day.value.split("-");
+    tg.sendData(JSON.stringify({
+      service: form.service.value,
+      date: `${d}.${m}.${y} ${form.time.value}`,
+      name: form.name.value,
+      phone: form.phone.value
+    }));
+  });
+</script>
+</body>
+</html>
